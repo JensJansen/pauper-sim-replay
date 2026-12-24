@@ -76,8 +76,9 @@ and are left out of the picker. Glossary terms and "How is this measured?" links
 scrolls to and opens the target section.
 
 ### Methodology (`/methodology`)
-A static explainer of the training methodology (league structure, model architecture, reward, PPO, mulligan net,
-validation, config and the experiment program). It reads nothing from `logs/`.
+A static explainer of the training methodology (the game and its rules record, league structure, model architecture,
+action space, reward, PPO, mulligan net, validation and offline evaluation, config and checkpoints, and the experiment
+program). It reads nothing from `logs/`.
 
 ## Tests
 

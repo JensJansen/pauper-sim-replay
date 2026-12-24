@@ -27,10 +27,10 @@ const METHODOLOGY_TERMS = {
 
 // Terms that appear on the stats page. Same shape: key -> [title, body, optional methodology anchor].
 const STATS_TERMS = {
-  win_rate: ["Win rate", "wins / games for a deck or pairing, from the engine's own game_over event. A no-winner horizon timeout is excluded from the denominator, and mirror games are excluded from a deck's totals in the primary-vs-primary round robin."],
-  twin: ["Frozen training-league twin", "A second copy of the league trained to a fixed ~10,000 games/deck and never extended. Because it stops improving, win rate against it is a fixed yardstick: it rises only if the primary league actually got stronger."],
+  win_rate: ["Win rate", "wins / games for a deck or pairing in the validation round robins, from the engine's own game_over event. A game with no winner (a horizon timeout or a draw) counts in games as a game without a win, and mirror games are excluded from a deck's totals in the primary-vs-primary round robin. Scores from evaluation (head-to-heads, history checks) instead count a no-winner game as half a win.", "validation"],
+  twin: ["Frozen training-league twin", "A second copy of the league trained to a fixed 10,000 games/deck and never extended. Because it stops improving, win rate against it is a fixed yardstick: it rises only if the primary league actually got stronger. Built only by run_training_pipeline.py (create_training_league); the current lean runs have none.", "league"],
   primary_vs_primary: ["Primary vs primary", "Every primary-league deck against every other, current weights, greedy play. All decks improve together, so the field average sits near 50% whatever happens; read it as relative deck strength, not progress."],
-  approx_kl: ["Approx KL", "Schulman's k3 estimate of how far the policy moved in the last PPO minibatch. It is a diagnostic: if the epoch's mean crosses target_kl, PPO stops early on that batch.", "metrics"],
+  approx_kl: ["Approx KL", "Schulman's k3 estimate of how far the policy had moved from the one that collected the data, going into the last PPO minibatch's step. It is a diagnostic: if an epoch's mean crosses target_kl, PPO skips the remaining epochs on that batch.", "metrics"],
   clip_fraction: ["Clip fraction", "Share of PPO steps whose probability ratio moved outside the clip range. Persistently high means updates are hitting the trust-region edge.", "metrics"],
   explained_variance: ["Explained variance", "How well the value head predicts the returns, measured before the update. 1 is perfect, 0 is no better than predicting the mean, negative is worse. Low values mean the critic isn't helping yet.", "metrics"],
   entropy: ["Entropy", "How spread out the policy's action distribution is, averaged over real decisions. It anneals down as training goes; a collapse to near zero early means the policy stopped exploring.", "metrics"],
@@ -46,13 +46,13 @@ const STATS_TERMS = {
   js: ["Jensen-Shannon divergence", "A symmetric distance between two action distributions, in nats: 0 means identical, 0.693 means completely disjoint. Here it measures how far the current policy has moved from a past snapshot on a fixed suite of mid-game decisions.", "history-checks"],
   top1: ["Top-1 agreement", "How often the current policy and a past snapshot pick the same most-likely action on the probe suite.", "history-checks"],
   policy_entropy: ["Probe-suite entropy", "The policy's average action entropy on the fixed probe decisions: how undecided it is on the same positions over time.", "history-checks"],
-  keep_rate: ["Keep rate", "Share of opening hands with this land count that the mulligan net kept, from the round robins' own games.", "mulligan"],
+  keep_rate: ["Keep rate", "Share of opening hands with this land count that the mulligan net kept, from the validation round robins' own games (mulligan_audit).", "mulligan"],
   win_after_keep: ["Win rate after keep", "Win rate of games where the opening hand with this land count was kept.", "mulligan"],
   decision_entropy: ["Decision entropy", "How undecided the mulligan net is about keep vs. mulligan, in bits: 1 is a coin flip, 0 is certain.", "mulligan"],
   probe_hands: ["Probe hands", "Synthetic, seeded 7-card hands at every achievable land count, run through the current weights. They show how the net behaves at extreme land counts that self-play rarely produces.", "probe-hands"],
   mana_burn: ["Mana burn", "Mana produced and then wasted. The reward penalizes only the single-pip part, and only for the winning seat.", "reward"],
   single_pip: ["Single-pip burn", "Waste from mana-producing events that add exactly one floating symbol (a basic land, a one-mana dork). Board-scaled taps are never blamed, so this is the part the reward actually charges.", "reward"],
-  noise_floor: ["Noise floor", "How far two runs with identical settings differ by chance alone. An arm's head-to-head result only means something if it clears this.", "validation"],
+  noise_floor: ["Noise floor", "How far two runs with identical settings differ by chance alone: about 4 to 5 points here. An arm's head-to-head result only means something if it clears this, which is why every arm gets two runs.", "experiments"],
   matrix_cell: ["Pairing cell", "The row deck's win rate against the column deck's agent in that check's snapshot, with the wins/games in the tooltip.", "validation"],
 }
 
