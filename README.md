@@ -61,6 +61,8 @@ of pauper_sim's own (gitignored) `checkpoints/<league>/`, kept current **automat
 `logs/validation/README.md`. During a training run the parent repo's `webapp_publish/sync.py` also commits and
 pushes this data to `main` automatically after every validation tick (see "Automatic publishing" in its README) --
 each league keeps its newest 10 sets of check results and review replays, plus its full `metrics.jsonl`/`progress.json`.
+Both `logs/` folders were emptied on 2026-12-23 (every run there predated the engine's 2026-12 oracle fixes), so the
+replay browser and the stats pages are empty until the first run on the current engine publishes.
 
 Tabs are grouped by the question they answer: **Summary** (is anything wrong right now?), **Progress** (is it still
 learning?), **Strength** (how strong are the decks and how do they match up?), **Training** (is training
