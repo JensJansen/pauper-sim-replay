@@ -57,6 +57,7 @@ const AUTHORIZED = [
   ['D-62', 'A target that becomes illegal other than by leaving the battlefield still counts as legal on resolution (608.2b). No card in the pool can do that to a target.'],
   ['D-63', 'Scry puts the cards sent to the bottom there in a random order, not one the player picks; which cards, and how many, stay the player\'s choice.'],
   ['D-71', 'Hybrid costs are played as one colour (Slippery Bogle, Abandon Attachments, Burning-Tree Emissary).'],
+  ['D-73', 'The game ends as soon as the effect that took a life total to 0 has finished resolving, not at the next state-based check (704.5a): a life total cannot recover above 0 first, and the first player to reach 0 loses unless the same effect also takes the other player to 0 (a draw).'],
   ['I-05', 'Drawing from an empty library loses at once, mid-effect — more than authorized: the engine\'s law by owner ruling, not to be revisited.'],
 ]
 
@@ -84,9 +85,10 @@ function Game() {
         <Card title="Oracle conformance">
           <p className="hint" style={{ margin: 0 }}>
             A per-card suite checks all 141 engine cards (and their tokens) against Scryfall's oracle text. It found
-            deviations D-01 to D-72. D-01 to D-71 are fixed or authorized, except the open D-50 (Land Grant's reveals
-            show the opponent nothing), which the planned memory record settles. D-72 is an unauthorized deviation
-            (below). The record is <code>engine/tests/oracle/REPORT.md</code>.
+            deviations D-01 to D-71: each is fixed or authorized, except the open D-50 (Land Grant's reveals show the
+            opponent nothing), which the planned memory record settles. Later reviews found D-72 and D-74, unauthorized
+            deviations (below), and gave the game-end simplification its id, D-73. The record is{' '}
+            <code>engine/tests/oracle/REPORT.md</code>.
           </p>
         </Card>
       </div>
@@ -95,8 +97,12 @@ function Game() {
       <Card>
         <ul style={{ color: '#b8c0d0', paddingLeft: 20, fontSize: 13, margin: 0 }}>
           <li>A player at 0 life loses. The game ends as soon as the effect that took a life total to 0 has finished: no
-            further decision is asked and no further stack item resolves (an owner-authorized simplification of the real
-            state-based-action timing).</li>
+            further decision is asked and no further stack item resolves (D-73, an owner-authorized simplification of the
+            real state-based-action timing).</li>
+          <li><b>Combat damage (D-74, unauthorized):</b> a combat damage step is one simultaneous event, with lifelink's
+            gain part of it (510.2, 702.15b), but the engine checks the defender's life after each part of it, so a
+            lifelink blocker's gain from the same step (<code>dmir_terror</code>'s Unexpected Fangs) can come after the
+            defender has already lost.</li>
           <li>A player who draws from an empty library loses at once, mid-effect (I-05). If two players deck in one
             effect, the first to draw loses.</li>
           <li>If one effect takes both players to 0, the game is a draw.</li>
@@ -880,7 +886,7 @@ function Experiments() {
         </ol>
       </Card>
       <Callout kind="warn" title="Unauthorized deviations wait for a gap between experiments">
-        An experiment's arms and baselines must play the same game, so known unauthorized deviations (today, D-72) are
+        An experiment's arms and baselines must play the same game, so known unauthorized deviations (today, D-72 and D-74) are
         fixed together between experiments, at a point the owner chooses — not mid-program.
       </Callout>
 
