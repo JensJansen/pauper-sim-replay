@@ -61,12 +61,17 @@ const AUTHORIZED = [
   ['D-75', 'Floating mana with nothing to pay for is legal only in the active player\'s own main phase, not whenever the player has priority. Paying for a spell or ability still taps for mana in any phase.'],
   ['D-76', 'Blockers are declared one creature at a time, with no undo: a committed blocker stays committed until blocking is done.'],
   ['D-77', 'During a payment, a mana ability is offered only if the payment can still be finished afterwards; real Magic lets a player tap for the wrong colour and rewinds the illegal payment.'],
-  ['D-78', 'Rooftop Percher gains its 3 life even when every target it chose has left the graveyard; under 608.2b the ability would not resolve at all.'],
   ['D-79', 'A card that changes zones gets no general link that follows it, as a linked ability needs (Adventure, Foretell). No card in the pool needs one; impulse draw keeps its own record.'],
   ['D-80', 'A non-trampling attacker\'s damage left over once every blocker has lethal goes onto the last blocker, not where its controller picks. Nothing in the pool can tell the difference.'],
   ['D-81', '+1/+1 and −1/−1 counters on one permanent are not removed in pairs (122.3). No card in the pool puts both kinds on a permanent.'],
-  ['D-82', 'Saruli Caretaker is not counted as mana when the engine judges whether a cost is payable, so a spell castable only through it can be refused; it can still be tapped by hand in its controller\'s main phase.'],
   ['I-05', 'Drawing from an empty library loses at once, mid-effect — more than authorized: the engine\'s law by owner ruling, not to be revisited.'],
+]
+
+const UNAUTHORIZED = [
+  ['D-72', 'The agent never sees the five cards Lead the Stampede shows its caster, only whether the card on offer is a creature.'],
+  ['D-74', 'Combat damage checks the defender\'s life after each part of the step, not once after the whole simultaneous event, so a lifelink blocker\'s gain can come too late.'],
+  ['D-78', 'Rooftop Percher gains its 3 life even when every card its trigger targeted has left the graveyard; under 608.2b the ability does not resolve at all, so no life is gained.'],
+  ['D-82', 'Saruli Caretaker is not counted as mana when the engine judges whether a cost is payable, so a spell castable only through it is not offered (it can still be tapped by hand first, in its controller\'s main phase). Owner: extremely high risk, to be fixed with extreme caution.'],
 ]
 
 function Game() {
@@ -95,7 +100,8 @@ function Game() {
             A per-card suite checks all 141 engine cards (and their tokens) against Scryfall's oracle text. It found
             deviations D-01 to D-71: each is fixed or authorized, except the open D-50 (Land Grant's reveals show the
             opponent nothing), which the planned memory record settles. Later reviews found D-72 and D-74, unauthorized
-            deviations (below), and gave the game-end simplification its id, D-73. The record is{' '}
+            deviations (below), and gave the game-end simplification its id, D-73; the owner later ruled D-78 and D-82
+            unauthorized too. The record is{' '}
             <code>engine/tests/oracle/REPORT.md</code>.
           </p>
         </Card>
@@ -131,6 +137,7 @@ function Game() {
         a bug, fixed when found.
       </p>
       <Card><DataTable head={['Authorized', 'What the engine does']} rows={AUTHORIZED.map(([id, d]) => [<b>{id}</b>, d])} /></Card>
+      <Card><DataTable head={['Unauthorized', 'What the engine does']} rows={UNAUTHORIZED.map(([id, d]) => [<b>{id}</b>, d])} /></Card>
 
       <h3 className="sub">What each player observes today</h3>
       <Card>
@@ -895,7 +902,7 @@ function Experiments() {
         </ol>
       </Card>
       <Callout kind="warn" title="Unauthorized deviations wait for a gap between experiments">
-        An experiment's arms and baselines must play the same game, so known unauthorized deviations (today, D-72 and D-74) are
+        An experiment's arms and baselines must play the same game, so known unauthorized deviations (today, D-72, D-74, D-78 and D-82) are
         fixed together between experiments, at a point the owner chooses — not mid-program.
       </Callout>
 
