@@ -61,8 +61,7 @@ const AUTHORIZED = [
   ['D-75', 'Floating mana with nothing to pay for is legal only in the active player\'s own main phase, not whenever the player has priority. Paying for a spell or ability still taps for mana in any phase.'],
   ['D-76', 'Blockers are declared one creature at a time, with no undo: a committed blocker stays committed until blocking is done.'],
   ['D-77', 'During a payment, a mana ability is offered only if the payment can still be finished afterwards; real Magic lets a player tap for the wrong colour and rewinds the illegal payment.'],
-  ['D-79', 'A card that changes zones gets no general link that follows it, as a linked ability needs (Adventure, Foretell). No card in the pool needs one; impulse draw keeps its own record.'],
-  ['D-80', 'A non-trampling attacker\'s damage left over once every blocker has lethal goes onto the last blocker, not where its controller picks. Nothing in the pool can tell the difference.'],
+  ['D-80', 'An attacker blocked by several creatures gives each blocker at most lethal damage until every blocker has it, so it kills every blocker its power can reach; real Magic lets its controller divide the damage freely (510.1c), even leaving a blocker alive. A trampler\'s excess always goes to the player, and a non-trampler\'s leftover onto the last blocker. Authorized for now.'],
   ['D-81', '+1/+1 and −1/−1 counters on one permanent are not removed in pairs (122.3). No card in the pool puts both kinds on a permanent.'],
   ['I-05', 'Drawing from an empty library loses at once, mid-effect — more than authorized: the engine\'s law by owner ruling, not to be revisited.'],
 ]
@@ -101,7 +100,7 @@ function Game() {
             deviations D-01 to D-71: each is fixed or authorized, except the open D-50 (Land Grant's reveals show the
             opponent nothing), which the planned memory record settles. Later reviews found D-72 and D-74, unauthorized
             deviations (below), and gave the game-end simplification its id, D-73; the owner later ruled D-78 and D-82
-            unauthorized too. The record is{' '}
+            unauthorized too, and D-79 no deviation at all (its id is retired). The record is{' '}
             <code>engine/tests/oracle/REPORT.md</code>.
           </p>
         </Card>
