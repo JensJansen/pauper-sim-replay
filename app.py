@@ -3,7 +3,7 @@ JSON API it reads under /api. Local-only: no auth, binds to localhost. See app_p
 equivalent -- same routes, identical except for which logs/ it can see (this machine's vs. whatever's committed).
 
 The frontend's pages are client-side routes (/, /replay, /stats/<tab>, /methodology); the API behind them:
-- /api/replay/... -- browse logs/replays/ (event-log JSON written by training's round_robin_review check) and read
+- /api/replay/... -- browse logs/replays/ (event-log JSON written by training's primary round robin check) and read
   one logged game at a time, reduced into per-event board-state snapshots (replay_listing.py / replay_engine.py /
   replay_index.py). Only already-written files under logs/replays/ are readable, never anything outside it.
 - /api/stats/... -- reads logs/validation/: a COPY of the parent pauper_sim repo's checkpoints/<league>/

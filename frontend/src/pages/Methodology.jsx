@@ -610,7 +610,7 @@ function Mulligan() {
 
 const CHECKS = [
   [<b>primary_vs_primary_round_robin</b>,
-    <>Every primary-league deck vs. every other, mirrors included, <Term k="greedy_argmax">greedy (argmax)</Term> play. Mirror games are excluded from each deck's win totals (they used to count as guaranteed wins).</>,
+    <>Every primary-league deck vs. every other, mirrors included, <Term k="greedy_argmax">greedy (argmax)</Term> play. Mirror games are excluded from each deck's win totals (they used to count as guaranteed wins). Each pairing's first 2 games also go to the <Link to="/replay">Game Replay</Link> viewer, for human review.</>,
     'current live weights, within the same league'],
   [<b>primary_vs_training_round_robin</b>,
     'Full cross product, primary roster × training-league twin; also sums per-deck mana-burn totals',
@@ -627,9 +627,6 @@ const CHECKS = [
   [<b>progress_indicator</b>,
     <>The one-line answer to "is the league still learning?" — <b>IMPROVING / CHURNING / STUCK / FLAT / WARMUP</b>, built from the two checks above. Report only.</>,
     'n/a — summarises strength_history + policy_movement'],
-  [<b>round_robin_review</b>,
-    <>Human-review only, 2 games/pairing, writes full replay logs into the webapp's <Link to="/replay">Game Replay</Link> viewer</>,
-    'current live weights'],
 ]
 
 const OFFLINE = [
@@ -643,8 +640,6 @@ const OFFLINE = [
     'Policy movement of a finished run at a ladder of ages (1k games/deck … final), on the fixed probe suite, with its two scale references.'],
   [<code>python -m evaluation history matrix / field</code>,
     'The strength_history sweeps, retrospectively: each age vs every older age, and final agents vs every deck\'s history.'],
-  [<code>analysis/eval/run_snapshot_round_robin.py</code>,
-    'Transitivity: K snapshots of a deck played pairwise; 3-cycles, a Bradley–Terry (Elo) fit and its residual against pure sampling noise, and whether rating rises with age.'],
   [<><code>run_best_response.py</code> / <code>check_best_response.py --exploit</code></>,
     'P4 exploitability: a learner starts from a deck\'s final agent and trains against the frozen final agents only; its score minus the frozen agent\'s own (50% in the mirror) is the deck\'s exploitability.'],
 ]
@@ -662,7 +657,7 @@ function Validation() {
 
       <h3 className="sub">In-run checks (run_training_pipeline.py)</h3>
       <p className="intro">
-        Seven checks (<code>validation/</code>) run after each training chunk: every <code>checks_cadence_pct</code> of
+        Six checks (<code>validation/</code>) run after each training chunk: every <code>checks_cadence_pct</code> of
         a league's <code>total_games</code> (code default 5%; <code>baseline_settings.json</code> sets 10,{' '}
         <code>small_v2.json</code> 5), <code>checks_games</code> = 50 games per pairing, and 100 / 40 games per
         history cell (<code>history_checks_games</code> / <code>field_checks_games</code>). A check that raises is logged
