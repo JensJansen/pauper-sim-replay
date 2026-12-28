@@ -34,6 +34,12 @@ whenever a decision had more than one legal option, even if the chosen
 action was pass, so they're shown together with the phase header if a real
 action follows in the same phase, and discarded together if it doesn't.
 """
+# The steps a creature stays in combat through, attacking or blocking: it is
+# removed from combat as the end of combat step ends (511.3), so the marks clear
+# at the next phase. A log from before the engine had beginning of combat, first
+# strike damage and end of combat steps (2026-12-28) clears at main2 instead.
+_IN_COMBAT_PHASES = frozenset({"declare_blockers", "first_strike_damage", "combat_damage", "end_of_combat"})
+
 # The event-stream format never states a deck's true size. Approximate
 # "cards remaining": assume a real 60-card constructed deck, decrement once
 # per card actually drawn (including
@@ -206,7 +212,7 @@ class GameReducer:
         self._emit(e, "turn_start", f"Turn {e.get('turn')}: player {e['turn_player_idx']} begins their turn")
 
     def _handle_phase_change(self, e):
-        if e.get("phase") != "declare_blockers":
+        if e.get("phase") not in _IN_COMBAT_PHASES:
             self._clear_combat_flags()
         self._flush_pending_resolutions()
         self._emit(e, "phase_change", f"— {(e.get('phase') or '').replace('_', ' ').title()} —")

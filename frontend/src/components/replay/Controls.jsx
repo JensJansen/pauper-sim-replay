@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react'
 import { clampIndex, nextStart, phaseIndex, prevStart } from '../../lib/replayNav'
 
-// game.turn.Phase order; main2 only occurs for combat-enabled decks, so it simply never lights for the rest.
+// game.turn.Phase order; main2 only occurs for combat-enabled decks, so it simply never lights for the rest. The
+// beginning of combat, first-strike damage and end of combat steps exist since the engine of 2026-12-28 (first-strike
+// damage only when a first striker is in combat; blocks and damage are skipped when no creature attacks): an older log
+// never lights them.
 const PHASES = [
   ['pregame', 'Mulligans'], ['untap', 'Untap'], ['upkeep', 'Upkeep'], ['draw', 'Draw'], ['main1', 'Main'],
-  ['declare_attackers', 'Attack'], ['declare_blockers', 'Block'], ['combat_damage', 'Damage'],
+  ['beginning_of_combat', 'Combat'], ['declare_attackers', 'Attack'], ['declare_blockers', 'Block'],
+  ['first_strike_damage', 'First strike'], ['combat_damage', 'Damage'], ['end_of_combat', 'End combat'],
   ['main2', 'Main 2'], ['end', 'End'],
 ]
 
 // One row of three regions whose sizes never depend on their content (a grid, see .turn-banner): [turn + phase pills]
-// [what just happened] [transport (children)]. The same ten pills show on every step, so nothing shifts as the
+// [what just happened] [transport (children)]. The same thirteen pills show on every step, so nothing shifts as the
 // phase changes. Tinted in the turn player's seat color. Each pill jumps to that phase in the current turn (disabled
 // if this turn never entered it, e.g. no combat); Mulligans jumps back to the start of the game.
 export function TurnBanner({ step, phase, nav, go, children }) {

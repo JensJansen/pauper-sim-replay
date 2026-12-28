@@ -61,16 +61,10 @@ const AUTHORIZED = [
   ['D-75', 'Floating mana with nothing to pay for is legal only in the active player\'s own main phase, not whenever the player has priority. Paying for a spell or ability still taps for mana in any phase.'],
   ['D-76', 'Blockers are declared one creature at a time, with no undo: a committed blocker stays committed until blocking is done.'],
   ['D-77', 'During a payment, a mana ability is offered only if the payment can still be finished afterwards; real Magic lets a player tap for the wrong colour and rewinds the illegal payment.'],
-  ['D-80', 'An attacker blocked by several creatures gives each blocker at most lethal damage until every blocker has it, so it kills every blocker its power can reach; real Magic lets its controller divide the damage freely (510.1c), even leaving a blocker alive. A trampler\'s excess always goes to the player, and a non-trampler\'s leftover onto the last blocker. Authorized for now.'],
   ['D-81', '+1/+1 and −1/−1 counters on one permanent are not removed in pairs (122.3). No card in the pool puts both kinds on a permanent.'],
+  ['D-94', 'A bestowed Aura (Nyxborn Hydra) whose host leaves the battlefield while a spell resolves stays an Aura until the next state-based check, after the spell has resolved; 702.103f makes it an enchantment creature at once. No card in the pool reads a bestowed Aura\'s state during a resolution, so no game plays differently.'],
+  ['D-98', 'A library search shows the searcher only the cards it can pick (one "Choose: X" per matching name), where 701.23a has it look at the whole library. The public game record does the same.'],
   ['I-05', 'Drawing from an empty library loses at once, mid-effect — more than authorized: the engine\'s law by owner ruling, not to be revisited.'],
-]
-
-const UNAUTHORIZED = [
-  ['D-72', 'The agent never sees the five cards Lead the Stampede shows its caster, only whether the card on offer is a creature.'],
-  ['D-74', 'Combat damage checks the defender\'s life after each part of the step, not once after the whole simultaneous event, so a lifelink blocker\'s gain can come too late.'],
-  ['D-78', 'Rooftop Percher gains its 3 life even when every card its trigger targeted has left the graveyard; under 608.2b the ability does not resolve at all, so no life is gained.'],
-  ['D-82', 'Saruli Caretaker is not counted as mana when the engine judges whether a cost is payable, so a spell castable only through it is not offered (it can still be tapped by hand first, in its controller\'s main phase). Owner: extremely high risk, to be fixed with extreme caution.'],
 ]
 
 function Game() {
@@ -97,10 +91,11 @@ function Game() {
         <Card title="Oracle conformance">
           <p className="hint" style={{ margin: 0 }}>
             A per-card suite checks all 141 engine cards (and their tokens) against Scryfall's oracle text. It found
-            deviations D-01 to D-71: each is fixed or authorized, except the open D-50 (Land Grant's reveals show the
-            opponent nothing), which the planned memory record settles. Later reviews found D-72 and D-74, unauthorized
-            deviations (below), and gave the game-end simplification its id, D-73; the owner later ruled D-78 and D-82
-            unauthorized too, and D-79 no deviation at all (its id is retired). The record is{' '}
+            deviations D-01 to D-71, each fixed or authorized; D-50 (Land Grant's reveals showed the opponent nothing)
+            was settled by the public game record. Later reviews found D-72 to D-101 and gave the game-end
+            simplification its id, D-73. The deviation batch of 2026-12-28 fixed every unauthorized and open one, the
+            combat phase's missing steps among them; the owner authorized D-94 and D-98, and ruled D-79 no deviation
+            at all (its id is retired). The record is{' '}
             <code>engine/tests/oracle/REPORT.md</code>.
           </p>
         </Card>
@@ -112,10 +107,10 @@ function Game() {
           <li>A player at 0 life loses. The game ends as soon as the effect that took a life total to 0 has finished: no
             further decision is asked and no further stack item resolves (D-73, an owner-authorized simplification of the
             real state-based-action timing).</li>
-          <li><b>Combat damage (D-74, unauthorized):</b> a combat damage step is one simultaneous event, with lifelink's
-            gain part of it (510.2, 702.15b), but the engine checks the defender's life after each part of it, so a
-            lifelink blocker's gain from the same step (<code>dmir_terror</code>'s Unexpected Fangs) can come after the
-            defender has already lost.</li>
+          <li><b>Combat damage:</b> a combat damage step is one such effect, with lifelink's gain part of it (510.2,
+            702.15b): all of its damage and gains are applied before the check, so a lifelink blocker's gain from the
+            same step (<code>dmir_terror</code>'s Unexpected Fangs) counts. With a first striker in combat the phase has
+            two combat damage steps (510.4), each checked on its own.</li>
           <li>A player who draws from an empty library loses at once, mid-effect (I-05). If two players deck in one
             effect, the first to draw loses.</li>
           <li>If one effect takes both players to 0, the game is a draw.</li>
@@ -133,10 +128,10 @@ function Game() {
         <b>unauthorized deviation</b> (owner's definition, 2026-12-24) is known and highly unimpactful, but fixing it
         would make the active agents' training stale; it stays for now, and all of them are fixed together between
         experiments, at a point the owner chooses. Only the owner puts a deviation in that class; any other deviation is
-        a bug, fixed when found.
+        a bug, fixed when found. <b>None is open today:</b> the deviation batch of 2026-12-28 fixed every one (D-72,
+        D-74, D-78, D-82, D-84, D-88, D-89 and D-93), with those it found on the way.
       </p>
       <Card><DataTable head={['Authorized', 'What the engine does']} rows={AUTHORIZED.map(([id, d]) => [<b>{id}</b>, d])} /></Card>
-      <Card><DataTable head={['Unauthorized', 'What the engine does']} rows={UNAUTHORIZED.map(([id, d]) => [<b>{id}</b>, d])} /></Card>
 
       <h3 className="sub">What each player observes today</h3>
       <Card>
@@ -146,13 +141,14 @@ function Game() {
           <li><b>As counts only:</b> the opponent's hand size and both library sizes, plus the other public facts in the
             scalar globals (life, mana pools, mulligans, the initiative, dungeon rooms, …).</li>
           <li><b>Cards a decision shows only its player</b> (the "revealed" holding zone, deciding seat only): a scry's
-            or surveil's cards, Ponder's three, a tucked card, the top card Delver of Secrets looks at. Mesmeric Fiend's
+            or surveil's cards, Ponder's three, a tucked card, the top card Delver of Secrets looks at, and every card
+            Lead the Stampede, Ancient Stirrings, Malevolent Rumble or the Undercity's Throne looks at or reveals,
+            picked or not. A library search shows only the cards it can pick (D-98, authorized). Mesmeric Fiend's
             caster sees the opponent's hand for the duration of the pick.</li>
-          <li><b>Not shown (D-72, unauthorized):</b> the five cards Lead the Stampede shows its caster; the agent can
-            tell only whether the card on offer is a creature.</li>
           <li><b>No memory of past views</b> beyond what the network's recurrent state keeps (see{' '}
-            <a href="#model">Model</a>): a revealed card is not shown again once it leaves view. A public record of
-            the whole game is the next planned experiment (see <a href="#experiments">Experiments</a>).</li>
+            <a href="#model">Model</a>): a revealed card is not shown again once it leaves view. A memory network also
+            reads the engine's public record of the whole game, each event only as that player may see it (the memory
+            arm, see <a href="#experiments">Experiments</a>).</li>
         </ul>
       </Card>
     </section>
@@ -286,7 +282,8 @@ function Model() {
         <br /><br />
         <b>Dynamic half</b> — current state: <code>cost_reduction_delta</code> (own hand only: how much cheaper the card
         is right now), untapped / tapped, effective P/T (signed), blocked / blocking / attacking / summoning-sick flags,
-        aura count and attached flag, targeted-by-mine / targeted-by-theirs, three bits for a "revealed" holding-zone
+        the division of combat damage being made (points on each blocker, points left on the attacker), aura count and
+        attached flag, targeted-by-mine / targeted-by-theirs, three bits for a "revealed" holding-zone
         card (<code>decision_focus</code> / <code>revealed_kept</code> / <code>revealed_disposed</code>: the card now
         being placed, and where earlier ones went), counter counts, zone one-hot, side flag, and two copy counts (how
         many identical cards, and how many identical-state cards, are present — attention is a weighted mean, so without
@@ -296,10 +293,10 @@ function Model() {
         <br /><br />
         <b>Hidden information.</b> The opponent's hand and both libraries are never tokenized — their sizes are scalars.
         The exceptions are the cards a player may see: the "revealed" zone (a scry's or surveil's cards, Ponder's, a
-        tucked card, the top card Delver of Secrets may reveal), for the deciding seat only; the opponent's hand during
-        Mesmeric Fiend's pick; and impulse-exiled cards, tokenized as face-up exile (406.3). <b>D-72</b>, an unauthorized
-        deviation: Lead the Stampede's five looked-at cards are not tokenized (the comment is in{' '}
-        <code>features.py::build_token_set</code>).
+        tucked card, the top card Delver of Secrets may reveal, every card Lead the Stampede, Ancient Stirrings,
+        Malevolent Rumble or the Undercity's Throne looks at or reveals, picked or not), for the deciding seat only; the
+        opponent's hand during Mesmeric Fiend's pick; and impulse-exiled cards, tokenized as face-up exile (406.3). A
+        library search shows only the names it can pick (<b>D-98</b>, authorized: 701.23a shows the whole library).
       </Drill>
       <Drill summary="Scalar globals (non-tokenized state)">
         Turn number, whose turn it is, lands played this turn, mulligans taken (both seats), mana pools by colour (both
@@ -364,16 +361,16 @@ function Actions() {
             <li>Spend &lt;color&gt; from pool</li>
             <li>Decision buttons: Keep / Dispose, the Decline rows, Find nothing (search), Pay / Don't pay, Tuck, Reveal top card, Target: / Target any: / Choose no target (the player half of a target), Enter room, Choose color / type</li>
             <li>Mode n / X=n / Delve n / Produce &lt;color&gt; sub-decision buttons</li>
-            <li>"Done blocking"</li>
+            <li>"Done attacking" / "Done blocking"; "Assign combat damage to opponent" (a trampler's, once every blocker has lethal damage)</li>
           </ul>
           <p className="hint">fixed shape per deck, built once from its decklist (row order is load-bearing: checkpoints index into it). No mulligan rows — the mulligan net owns every pregame decision — and no undo.</p>
         </div>
         <div className="col">
           <h4>Pointer head — context-shaped</h4>
           <ul>
-            <li>Attack, assign blocker</li>
+            <li>Attack (as the declare attackers step begins, before its priority), assign blocker</li>
             <li>Choose target: one of my permanents (Aura hosts, sacrifice costs, …) / an opponent's permanent</li>
-            <li>Assign combat damage to a blocker</li>
+            <li>Assign combat damage to a blocker: one point at a time, divided freely among the creatures blocking as the damage step begins (510.1c)</li>
             <li>Any-target effects, creature half</li>
             <li>Identity-matched picks: choose cast copy, choose graveyard card (or a card from a revealed hand), choose stack target</li>
             <li>Mana sub-decisions: which permanent of a named source to tap; a mana ability's target</li>
@@ -681,8 +678,8 @@ function Validation() {
           [<><b>Current vs every deck's history</b><br /><span className="hint">strength_history · field</span></>,
             "All decks' current agents (pooled) against deck B at each age. It falls as B improves and flattens where B stopped improving — a fixed yardstick on each deck's learning, and a check that progress generalises beyond a deck's own history."],
           [<><b>Policy movement</b><br /><span className="hint">policy_movement</span></>,
-            <>A fixed suite of mid-game decisions (turn ≥ 5, ≥ 6 permanents, ≥ 3 legal actions), recorded once from fixed-seed games of the throwaway <code>small_probe_seed</code> league; each checkpoint is replayed over the same games (recorded actions fed back in, so its GRU sees the same history) and its action distribution compared with the current policy's.
-              The suite is tied to the action table it was recorded on (<code>load_probe</code> refuses any other), so an engine change to a deck's table means recording it again.
+            <>A fixed suite of mid-game decisions (turn ≥ 5, ≥ 6 permanents, ≥ 3 legal actions), recorded once from fixed-seed games of a throwaway league (<code>small_probe_seed.json</code>); each checkpoint is replayed over the same games (recorded actions fed back in, so its GRU sees the same history) and its action distribution compared with the current policy's.
+              The suite is tied to the action table it was recorded on (<code>load_probe</code> refuses any other), so an engine change to a deck's table means recording it again (the deviation batch of 2026-12-28 changed all four decks' tables).
               Two scale references are printed: snapshots one interval apart (a normal step) and a random net (unrelated policies).
               <b> Movement is not progress</b> — a flat strength curve with a moving policy is churning; with a frozen one, stuck.</>],
         ]} />
@@ -794,8 +791,9 @@ function Config() {
         <DataTable head={['File', 'Role']} rows={[
           [<b>baseline_settings.json</b>, 'run mechanics only (no league identity): the baseline recipe\'s 24 games per iteration, PFSP, snapshot cadence, workers'],
           [<b>small_league.json</b>, 'the 4-deck league, extending baseline_settings.json: the baseline recipe on four decks'],
-          [<b>small_v2.json</b>, 'the v2 recipe, extending small_league.json — the default for new runs; the league small_v2, 49,920 games/deck'],
-          [<b>small_v2_b.json</b>, 'its replicate: everything but the league name, trained after small_v2 (two runs per arm)'],
+          [<b>small_v2.json</b>, 'the v2 recipe, extending small_league.json — the default for new runs, 49,920 games/deck'],
+          [<b>small_c.json, small_c_b.json</b>, 'test C\'s two baselines: the v2 recipe, everything but the league name the same (two runs per arm)'],
+          [<b>small_c_facts.json, small_c_facts_b.json</b>, 'test C\'s facts arm: the v2 recipe plus encoder {"facts": true}, two runs'],
           [<b>small_probe_seed.json</b>, 'throwaway: ~5k games/deck of the baseline recipe, only to record the policy-movement probe suite'],
         ]} />
       </Card>
@@ -846,9 +844,10 @@ function Experiments() {
       <div className="kicker">Stage 9</div>
       <h2>Methodology Experiments</h2>
       <p className="intro">
-        Methodology changes are screened on the 4-deck league, each arm from scratch, and read against the v2 baselines
-        at matched ages. The published runs of the earlier screens were deleted when the engine fixes voided their
-        checkpoints; their results live on as the ledger below.
+        Methodology changes are screened on the 4-deck league, each arm from scratch, and read against two baseline
+        runs of the v2 recipe at matched ages. The published runs were deleted when engine fixes voided their
+        checkpoints, most recently the deviation batch of 2026-12-28; their results live on as the ledger below and in
+        the repo's <code>docs/</code>.
       </p>
 
       <h3 className="sub">How an experiment is read</h3>
@@ -870,34 +869,24 @@ function Experiments() {
       <h3 className="sub">The current program</h3>
       <Card>
         <ol style={{ color: '#b8c0d0', paddingLeft: 20, fontSize: 13, margin: 0 }}>
-          <li><b>Baselines:</b> <code>small_v2</code>, then <code>small_v2_b</code>, from scratch on the current engine,
-            49,920 games/deck each (520 iterations of 96, about 10 to 11 hours each), each followed by its quality
-            probes and policy movement. Every later arm is read against both. Planned once both finish: a frozen
-            reference set per run (a snapshot near 20k and the final one).</li>
-          <li><b>P4, exploitability:</b> for each deck, a learner starts from <code>small_v2</code>'s final agent and
-            trains 19,968 games at a flat 2e-4 against the frozen final agents only, read every 2,496 games with 300
-            games per frozen opponent.</li>
-          <li><b>Memory — a public record of the whole game:</b> the engine keeps a per-player record of public events
-            (casts, triggers, zone moves, draws, reveals, combat, life, …), each carrying only what that player may see;
-            the network's card tokens attend over it, and the GRU stays. The owner settled who sees what on 2026-12-24:
-            a card is known only as it enters a hand in view; a library move's count and position are public, its cards
-            not, unless revealed. Tested by the health gate, then two runs to 49,920 games/deck. <b>Rule, registered
-            2026-12-24 before any result:</b> S is the memory arm's pooled mirror score against the two baselines at 50k
-            (<code>compare_arms.py</code> over the four arm-by-baseline pairings, ids 257–259, 300 games each: 14,400
-            games). Pass if S ≥ 55% (50% plus the baselines' own gap N, if N is over 5 points), all four pairings are
-            above 50%, and at least 3 of 4 decks are above 50%. A pass is credited to the record only if memory probes
-            decode what only the record holds better from the arm's networks than from the baselines'. Anything else
-            is a fail.</li>
-          <li><b>The opponent's hand as an auxiliary target:</b> a head predicts it from the record; the true hand is a
-            training label only, never an input.</li>
-          <li><b>Then P5, P7, P6:</b> explicit decision context (a one-hot of the pending decision's kind, and a token
-            flag for the object it concerns), throughput (batched inference, incremental observations), and a pilot of
-            value-guided search.</li>
+          <li><b>Test C, injected facts:</b> is the record's information worth strength once it is read? An agent is
+            handed three facts already interpreted, as a perfect reader of the record would deliver them, from its own
+            seat's view only. Six runs, each 49,920 games/deck from scratch on the fixed engine: two baselines (the v2
+            recipe), two facts runs, and two runs of the memory arm, whose card tokens attend over the engine's public
+            record of the whole game (each event only as that player may see it). All are compared each against each
+            by the strength score (SS).</li>
+          <li><b>Teach the agent to read its record:</b> small prediction heads, trained by their own losses beside PPO,
+            read the record's path into the network: the opponent's hand, revealed cards still in it, the top of the
+            seat's library after a put-back, and the opponent's casts in its last turn. Each is a training label only,
+            never an input.</li>
+          <li><b>Then P5 and P6:</b> explicit decision context (a one-hot of the pending decision's kind, and a token
+            flag for the object it concerns), and a pilot of value-guided search.</li>
         </ol>
       </Card>
       <Callout kind="warn" title="Unauthorized deviations wait for a gap between experiments">
-        An experiment's arms and baselines must play the same game, so known unauthorized deviations (today, D-72, D-74, D-78 and D-82) are
-        fixed together between experiments, at a point the owner chooses — not mid-program.
+        An experiment's arms and baselines must play the same game, so known unauthorized deviations are fixed together
+        between experiments, at a point the owner chooses — not mid-program. None is open today: the deviation batch of
+        2026-12-28 fixed them all, so every run after it, test C's six included, trains from scratch on the fixed engine.
       </Callout>
 
       <h3 className="sub">Settled</h3>

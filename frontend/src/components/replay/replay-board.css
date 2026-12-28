@@ -8,7 +8,7 @@
 /* turn banner: a single row -- turn, phase pills, what just happened, transport */
 /* Three regions, sized by the grid and never by what is in them: [turn + phase pills] [description] [transport].
    The pill set, the turn label's box and the event box are all fixed-size too, so changing step moves nothing. */
-.turn-banner { position: sticky; top: 0; z-index: 40; display: grid; grid-template-columns: minmax(680px, 6fr) minmax(0, 3fr) minmax(500px, 6fr); align-items: center; column-gap: 16px; padding: 6px 16px; background: var(--seat-bg); border-bottom: 3px solid var(--seat); }
+.turn-banner { position: sticky; top: 0; z-index: 40; display: grid; grid-template-columns: minmax(920px, 6fr) minmax(0, 3fr) minmax(500px, 6fr); align-items: center; column-gap: 16px; padding: 6px 16px; background: var(--seat-bg); border-bottom: 3px solid var(--seat); }
 .banner-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .turn-who { flex: 0 0 124px; font-size: 15px; font-weight: 600; color: #fff; white-space: nowrap; }
 .turn-who b { color: var(--seat); }
@@ -122,4 +122,4 @@
 .event-box input { width: 60px; padding: 3px 6px; background: #0e1013; border: 1px solid #34383f; border-radius: 5px; color: #e8eaf0; font-size: 13px; }
 
 @media (max-width: 900px) { .game-layout { flex-direction: column; } .player { flex-direction: column; } .stats { flex-basis: auto; border-right: none; padding-right: 4px; } }
-@media (max-width: 1260px) { .turn-banner { grid-template-columns: 1fr; row-gap: 6px; } .turn-desc { text-align: left; } }
+@media (max-width: 1500px) { .turn-banner { grid-template-columns: 1fr; row-gap: 6px; } .turn-desc { text-align: left; } }

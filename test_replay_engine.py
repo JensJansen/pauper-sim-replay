@@ -141,29 +141,47 @@ def test_tap_or_untap_without_owner_idx_falls_back_to_dual_scan():
     assert steps[-1]["players"][1]["battlefield"][0]["tapped"] is True
 
 
-def test_attack_flag_clears_after_declare_blockers():
-    """Each phase here needs its own real event (life_change) to surface its
-    own phase_change step -- an empty one collapses away."""
+def _combat_events(phases):
+    """An attacker and a blocker through `phases`, then main2. Each phase needs its own real event (life_change) to
+    surface its own phase_change step -- an empty one collapses away."""
     events = [
         _ev("turn_start", phase=None),
         _ev("zone_move", phase="main1", permanent=["Grizzly Bears", 0], from_zone="hand", to_zone="battlefield",
             tapped=False, card_type="CREATURE", power=2, toughness=2),
+        _ev("zone_move", phase="main1", active_idx=1, permanent=["Wall of Roots", 0], from_zone="hand",
+            to_zone="battlefield", tapped=False, card_type="CREATURE", power=0, toughness=5),
+        _ev("phase_change", phase="declare_attackers"),
         _ev("attack_declared", phase="declare_attackers", attacker=["Grizzly Bears", 0], tapped=True),
         _ev("phase_change", phase="declare_blockers"),
-        _ev("life_change", phase="declare_blockers", player_idx=1, new_total=20, amount=0),
-        _ev("phase_change", phase="combat_damage"),
-        _ev("life_change", phase="combat_damage", player_idx=1, new_total=18, amount=-2),
+        _ev("block_assigned", phase="declare_blockers", active_idx=1, attacker=["Grizzly Bears", 0],
+            blocker=["Wall of Roots", 0]),
     ]
-    steps = GameReducer(events).run()
-    kinds = [s["kind"] for s in steps]
-    assert kinds == [
-        "turn_start", "zone_move", "attack_declared",
-        "phase_change", "life_change", "phase_change", "life_change",
-    ]
-    attacking_after_declare = steps[2]["players"][0]["battlefield"][0]["attacking"]
-    attacking_at_blockers = steps[4]["players"][0]["battlefield"][0]["attacking"]
-    attacking_after_damage = steps[6]["players"][0]["battlefield"][0]["attacking"]
-    assert (attacking_after_declare, attacking_at_blockers, attacking_after_damage) == (True, True, False)
+    for phase in [*phases, "main2"]:
+        events += [_ev("phase_change", phase=phase), _ev("life_change", phase=phase, player_idx=1, new_total=20, amount=0)]
+    return GameReducer(events).run()
+
+
+def _in_combat(step):
+    """(the attacker's attacking mark, the blocker's blocking mark) at `step`."""
+    return step["players"][0]["battlefield"][0]["attacking"], step["players"][1]["battlefield"][0]["blocking"]
+
+
+def test_creatures_stay_in_combat_until_the_end_of_combat_step_is_over():
+    """511.3: a creature is removed from combat as the end of combat step ends, so the marks last through both
+    combat damage steps and the end of combat step, and clear at main2."""
+    steps = _combat_events(["first_strike_damage", "combat_damage", "end_of_combat"])
+    at = {s["phase"]: s for s in steps if s["kind"] == "life_change"}
+    for phase in ("first_strike_damage", "combat_damage", "end_of_combat"):
+        assert _in_combat(at[phase]) == (True, ["Grizzly Bears", 0]), phase
+    assert _in_combat(at["main2"]) == (False, None)
+
+
+def test_a_log_without_an_end_of_combat_step_clears_combat_at_main2():
+    """A log from before the engine had an end of combat step (2026-12-28) goes from combat damage to main2."""
+    steps = _combat_events(["combat_damage"])
+    at = {s["phase"]: s for s in steps if s["kind"] == "life_change"}
+    assert _in_combat(at["combat_damage"]) == (True, ["Grizzly Bears", 0])
+    assert _in_combat(at["main2"]) == (False, None)
 
 
 def test_countered_spell_goes_to_controllers_graveyard():
