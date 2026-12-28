@@ -6,9 +6,9 @@ submodule is checked out on its own (`checkpoints/` itself is gitignored at
 the pauper_sim root). Per league: `metrics.jsonl`, `progress.json`,
 `checks/*.jsonl`, and `<deck>/checks/*.jsonl` -- never the `live.pt` /
 `archive/*.pt` / `mulligan.pt` model weights, which are multi-GB and not
-needed by the stats page. Emptied on 2026-12-23, together with `logs/replays/`: every
-league here was trained on an engine that the 2026-12 oracle fixes have since changed, so none of their agents loads
-any more; the first run on the current engine repopulates it. Per league there is also `manifest.json` (the run's config, model architecture,
+needed by the stats page. Emptied on 2026-12-23 and again on 2026-12-28, together with `logs/replays/` each time:
+every league here was trained on an engine that later fixes changed (the 2026-12 oracle fixes, then the deviation
+batch of 2026-12-28), so none of their agents loads any more; the first run on the current engine repopulates it. Per league there is also `manifest.json` (the run's config, model architecture,
 code state and sessions; served at `/api/stats/leagues/<league>/manifest`), kept whole like `progress.json`. Likewise `opponent_stats.json` (every training deck's PFSP win/games tally against each
 opponent deck and snapshot, cumulative over the run; served at `/api/stats/leagues/<league>/opponents`, shown on the Training tab).
 
