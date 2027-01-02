@@ -846,7 +846,7 @@ function Experiments() {
       <p className="intro">
         Methodology changes are screened on the 4-deck league, each arm from scratch, and read against two baseline
         runs of the v2 recipe at matched ages. The published runs were deleted when engine fixes voided their
-        checkpoints, most recently the deviation batch of 2026-12-28; their results live on as the ledger below and in
+        checkpoints, most recently the engine review's fixes of 2027-01-01; their results live on as the ledger below and in
         the repo's <code>docs/</code>.
       </p>
 
@@ -886,7 +886,8 @@ function Experiments() {
       <Callout kind="warn" title="Unauthorized deviations wait for a gap between experiments">
         An experiment's arms and baselines must play the same game, so known unauthorized deviations are fixed together
         between experiments, at a point the owner chooses — not mid-program. None is open today: the deviation batch of
-        2026-12-28 fixed them all, so every run after it, test C's six included, trains from scratch on the fixed engine.
+        2026-12-28 fixed them all, and test C's six runs trained from scratch after it. The engine review's fixes of 2027-01-01 voided
+        those agents in turn, so the next run starts from scratch too.
       </Callout>
 
       <h3 className="sub">Settled</h3>
