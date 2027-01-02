@@ -252,7 +252,7 @@ class GameReducer:
             p = self.players[int(idx_str)]
             for color in pool:
                 p.mana_pool[color] = 0
-        self._emit(e, "mana_emptied", "Mana pools empty (rule 500.4)")
+        self._emit(e, "mana_emptied", "Mana pools empty (rule 500.5)")
 
     # ------------------------------------------------------------------ combat
     def _handle_attack_declared(self, e):
